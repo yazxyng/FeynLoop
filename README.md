@@ -103,7 +103,7 @@ npm start
 
 새 테이블은 RLS를 활성화하고 public·anon·authenticated 권한을 회수합니다. 계정·세션·학습 기록은 서버의 service_role만 읽습니다. 새 학습 기록은 `feynloop_account_projects`와 `feynloop_account_sources`에 사용자별로 저장합니다.
 
-요청 제한은 DB의 원자적 함수로 여러 서버에서 공유합니다. 아이디별 로그인·가입·복구 시도는 각각 15분당 8회, 네트워크별 가입은 20회·나머지 인증 요청은 100회로 제한합니다. Netlify에서는 플랫폼의 실제 클라이언트 IP 헤더를 사용합니다. 다른 프록시에서는 신뢰 가능한 X-Forwarded-For만 덮어쓰는 환경에 한해 `FEYNLOOP_TRUST_PROXY=true`를 설정합니다. 신뢰 가능한 IP를 알 수 없으면 네트워크 제한을 공유합니다. 제한 시 Retry-After를 반환하며 자동 재시도하지 않습니다.
+요청 제한은 DB의 원자적 함수로 여러 서버에서 공유합니다. 아이디별 로그인·가입·복구 시도는 각각 15분당 8회, 네트워크별 가입은 20회·나머지 인증 요청은 100회로 제한합니다. Vercel과 Netlify에서는 플랫폼의 실제 클라이언트 IP 헤더를 사용합니다. Vercel은 시스템 환경변수(`VERCEL=1`) 노출이 켜져 있어야 합니다. 다른 프록시에서는 신뢰 가능한 X-Forwarded-For만 덮어쓰는 환경에 한해 `FEYNLOOP_TRUST_PROXY=true`를 설정합니다. 신뢰 가능한 IP를 알 수 없으면 네트워크 제한을 공유합니다. 제한 시 Retry-After를 반환하며 자동 재시도하지 않습니다.
 
 만료된 `feynloop_sessions`와 오래된 `feynloop_auth_limits` 행의 주기적 정리는 운영 환경에서 별도로 예약해야 합니다. 앱이 만료된 세션을 유효한 로그인으로 사용하지는 않습니다. [비밀번호 저장 기준](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [세션 관리 기준](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 

@@ -171,3 +171,44 @@ test("계정 설정의 HTML 장애·전송 실패를 사용자 안내로 바꾼�
   });
   await assert.rejects(profileRequest(), /연결 상태/);
 });
+
+test("Vercel에서는 접속 IP별로, 신뢰할 수 없는 환경에서는 공용으로 인증을 제한한다", async (t) => {
+  const { limitAuthAttempt } =
+    await import("../src/lib/server/auth/rate-limit");
+  const { secretHash } = await import("../src/lib/server/auth/crypto");
+  const values: Record<string, string | undefined> = {
+    SUPABASE_URL: "https://limits.test",
+    SUPABASE_SECRET_KEY: "test-server",
+    VERCEL: "1",
+    NETLIFY: undefined,
+    FEYNLOOP_TRUST_PROXY: undefined,
+  };
+  const apply = (entries: Record<string, string | undefined>) => {
+    for (const [key, value] of Object.entries(entries))
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+  };
+  const previous = Object.fromEntries(
+    Object.keys(values).map((key) => [key, process.env[key]]),
+  );
+  t.after(() => apply(previous));
+  apply(values);
+  const keys: string[] = [];
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: unknown, init?: RequestInit) => {
+      keys.push(JSON.parse(String(init?.body)).p_key);
+      return Response.json(0);
+    },
+  );
+  const req = new Request("http://localhost/api/auth/session", {
+    headers: { "x-forwarded-for": "203.0.113.7" },
+  });
+  await limitAuthAttempt(req, "login", "tester");
+  assert.equal(keys[0], secretHash("login:network:203.0.113.7"));
+  delete process.env.VERCEL;
+  keys.length = 0;
+  await limitAuthAttempt(req, "login", "tester");
+  assert.equal(keys[0], secretHash("login:network:shared"));
+});

@@ -24,7 +24,11 @@ const config: NextConfig = {
   },
   serverExternalPackages: ["pdfjs-dist"],
   outputFileTracingIncludes: {
+    // 실행 중 경로로 불러오는 파일은 자동 추적되지 않아 서버리스 배포에서 빠집니다.
     "/api/projects": [
+      "./node_modules/pdfjs-dist/package.json",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "./node_modules/@napi-rs/canvas*/**/*",
       "./node_modules/pdfjs-dist/standard_fonts/**/*",
       "./node_modules/pdfjs-dist/cmaps/**/*",
     ],

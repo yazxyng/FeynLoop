@@ -58,3 +58,12 @@ test("성공한 업로드 결과를 반환하고 전송 오류는 연결 안내�
   });
   await assert.rejects(workspaceRequest("/api/projects"), /인터넷 연결/);
 });
+
+test("배포 플랫폼이 큰 파일을 거부하면 용량 문제로 안내한다", async (t) => {
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response("FUNCTION_PAYLOAD_TOO_LARGE", { status: 413 }),
+  );
+  await assert.rejects(workspaceRequest("/api/projects"), /용량을 줄여/);
+});

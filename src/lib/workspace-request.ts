@@ -25,6 +25,12 @@ export async function workspaceRequest(
     requestId = responseRequestId(response);
     const data = await response.json().catch(() => {
       if (controller.signal.aborted) throw new DOMException("", "AbortError");
+      // 배포 플랫폼의 용량 제한은 앱에 도달하기 전에 JSON이 아닌 413으로 응답합니다.
+      if (response.status === 413)
+        throw new RequestError(
+          "파일이 서버에서 받을 수 있는 크기를 넘었어요. PDF를 나누거나 용량을 줄여 다시 올려 주세요.",
+          requestId,
+        );
       throw new RequestError(
         "서버 응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
         requestId,
